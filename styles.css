@@ -1,0 +1,318 @@
+/* ==============================
+   TASKFLOW - POLISHED DESIGN
+   ============================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F8FAFC;
+    color: #1E293B;
+    padding: 30px;
+}
+
+/* HEADER */
+
+.header {
+    max-width: 1400px;
+    margin: 0 auto 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    font-size: 32px;
+    color: #3730A3;
+    margin-bottom: 7px;
+}
+
+.header p {
+    color: #64748B;
+    font-size: 14px;
+}
+
+/* MAIN CONTAINER */
+
+.container {
+    max-width: 1400px;
+    margin: auto;
+}
+
+/* ADD TASK SECTION */
+
+.add-task-section {
+    background: white;
+    padding: 25px;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    margin-bottom: 35px;
+}
+
+.add-task-section h2 {
+    font-size: 20px;
+    margin-bottom: 18px;
+}
+
+.task-form {
+    display: grid;
+    grid-template-columns: 1.4fr 1.4fr 1fr 1.2fr 1fr auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.task-form input,
+.task-form select,
+.task-form textarea {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    font-size: 13px;
+    font-family: Arial, sans-serif;
+    background: white;
+    color: #334155;
+    outline: none;
+}
+
+.task-form textarea {
+    resize: none;
+    overflow-y: auto;
+    line-height: 20px;
+}
+
+.task-form input:focus,
+.task-form select:focus,
+.task-form textarea:focus {
+    border-color: #6366F1;
+    box-shadow: 0 0 0 3px #EEF2FF;
+}
+
+.task-form button {
+    height: 46px;
+    background: #3730A3;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.task-form button:hover {
+    background: #4F46E5;
+}
+
+/* KANBAN BOARD */
+
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    align-items: start;
+    width: 100%;
+}
+
+/* COLUMNS */
+
+.column {
+    background: #F1F5F9;
+    padding: 20px;
+    border-radius: 12px;
+    min-height: 350px;
+    min-width: 0;
+    border: 1px solid #E2E8F0;
+    transition: background 0.2s ease;
+}
+
+.column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.column-header h2 {
+    font-size: 18px;
+}
+
+.task-count {
+    background: #E0E7FF;
+    color: #3730A3;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* TASK CARDS */
+
+.task-card {
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 19px;
+    margin-bottom: 15px;
+    cursor: grab;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.task-card:hover {
+    background: #EEF2FF;
+    border-color: #6366F1;
+    box-shadow: 0 4px 12px rgba(55, 48, 163, 0.12);
+}
+
+.task-card:active {
+    cursor: grabbing;
+}
+
+.task-card h3 {
+    font-size: 16px;
+    margin-bottom: 12px;
+    color: #1E293B;
+    overflow-wrap: anywhere;
+}
+
+.task-card .description {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    overflow-wrap: anywhere;
+}
+
+/* PRIORITY LABELS */
+
+.priority {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    margin-top: 3px;
+}
+
+.priority-high {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.priority-medium {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.priority-low {
+    background: #DCFCE7;
+    color: #166534;
+}
+
+/* DUE DATE */
+
+.due-date {
+    font-size: 12px;
+    color: #64748B;
+    margin-top: 17px;
+    margin-bottom: 5px;
+    line-height: 1.6;
+}
+
+/* EDIT AND DELETE BUTTONS */
+
+.task-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 19px;
+    padding-top: 12px;
+    border-top: 1px solid #E2E8F0;
+}
+
+.edit-button,
+.delete-button {
+    padding: 9px 17px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: background 0.2s ease;
+}
+
+.edit-button {
+    background: #E0E7FF;
+    color: #3730A3;
+}
+
+.edit-button:hover {
+    background: #C7D2FE;
+}
+
+.delete-button {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.delete-button:hover {
+    background: #FECACA;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    color: #64748B;
+    font-size: 13px;
+    margin-top: 35px;
+    padding: 15px;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+    .task-form {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 750px) {
+    body {
+        padding: 15px;
+    }
+
+    .header {
+        margin-bottom: 25px;
+    }
+
+    .header h1 {
+        font-size: 27px;
+    }
+
+    .task-form {
+        grid-template-columns: 1fr;
+    }
+
+    .kanban-board {
+        grid-template-columns: 1fr;
+    }
+
+    .column {
+        min-height: 220px;
+    }
+
+    .task-form button {
+        width: 100%;
+    }
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow - Kanban Board</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <div>
+            <h1>TaskFlow</h1>
+            <p>Organize your work. Track your progress.</p>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <section class="add-task-section">
+            <h2>Add New Task</h2>
+
+            <form class="task-form">
+
+                <input type="text" id="taskTitle"
+                    placeholder="Enter task title" required>
+
+                <textarea id="taskDescription"
+                    placeholder="Enter task description"></textarea>
+
+                <select id="taskPriority">
+                    <option value="Low Priority">Low Priority</option>
+                    <option value="Medium Priority">Medium Priority</option>
+                    <option value="High Priority">High Priority</option>
+                </select>
+
+                <input type="date" id="taskDueDate">
+
+                <select id="taskStatus">
+                    <option value="todo">To Do</option>
+                    <option value="progress">In Progress</option>
+                    <option value="done">Done</option>
+                </select>
+
+                <button type="submit">+ Add Task</button>
+
+            </form>
+        </section>
+
+        <section class="kanban-board">
+
+            <div class="column" data-status="todo">
+                <div class="column-header">
+                    <h2>To Do</h2>
+                    <span class="task-count">0</span>
+                </div>
+            </div>
+
+            <div class="column" data-status="progress">
+                <div class="column-header">
+                    <h2>In Progress</h2>
+                    <span class="task-count">0</span>
+                </div>
+            </div>
+
+            <div class="column" data-status="done">
+                <div class="column-header">
+                    <h2>Done</h2>
+                    <span class="task-count">0</span>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        Made with ❤️ using TaskFlow
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
