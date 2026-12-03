@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 TaskFlow – Collaborative Sprint & Kanban Workspace
 
 TaskFlow is a browser-based Kanban task management application built using HTML, CSS and JavaScript.
@@ -29,3 +30,7 @@ How to Run
 Project
 
 Built as part of my remote Web Development Internship at SkillMe.
+=======
+# TaskFlow-kanban-board
+building something new
+>>>>>>> b08e7cda53b11186ef50f980b2d50b334c17ae6b
