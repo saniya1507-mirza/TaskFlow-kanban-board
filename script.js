@@ -13,7 +13,13 @@ let tasks = [];
 let editingId = null;
 let draggedId = null;
 
-// DASHBOARD DESIGN
+const searchTerms = {
+    todo: "",
+    progress: "",
+    done: ""
+};
+
+// DASHBOARD AND SEARCH STYLING
 
 const dashboardStyle = document.createElement("style");
 
@@ -74,6 +80,31 @@ dashboardStyle.textContent = `
     transition: width 0.3s ease;
 }
 
+/* SEPARATE COLUMN SEARCH */
+
+.column-search {
+    width: 100%;
+    padding: 11px 13px;
+    margin-bottom: 18px;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    background: white;
+    font-size: 13px;
+    outline: none;
+}
+
+.column-search:focus {
+    border-color: #6366F1;
+    box-shadow: 0 0 0 3px #EEF2FF;
+}
+
+.no-search-results {
+    text-align: center;
+    color: #94A3B8;
+    font-size: 13px;
+    padding: 20px 5px;
+}
+
 @media(max-width: 750px) {
     .task-dashboard {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -130,14 +161,75 @@ progressSection.innerHTML = `
 `;
 
 const container = document.querySelector(".container");
-const taskFormSection = document.querySelector(".add-task-section");
+const taskFormSection = document.querySelector(".task-form-section");
 
 container.insertBefore(dashboard, taskFormSection);
 container.insertBefore(progressSection, taskFormSection);
 
+// CREATE THREE INDEPENDENT SEARCH BARS
+
+Object.entries(columns).forEach(([status, column]) => {
+
+    const search = document.createElement("input");
+
+    search.type = "search";
+    search.className = "column-search";
+
+    search.placeholder = {
+        todo: "Search To Do tasks...",
+        progress: "Search In Progress tasks...",
+        done: "Search Done tasks..."
+    }[status];
+
+    search.addEventListener("input", function() {
+        searchTerms[status] = search.value.toLowerCase().trim();
+        filterColumn(status);
+    });
+
+    column.querySelector(".column-header")
+        .insertAdjacentElement("afterend", search);
+});
+
+// SEARCH FILTER
+
+function filterColumn(status) {
+
+    const column = columns[status];
+    const search = searchTerms[status];
+
+    const cards = column.querySelectorAll(".task-card");
+
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+
+        const content = card.dataset.searchText || "";
+
+        const matches = content.includes(search);
+
+        card.style.display = matches ? "" : "none";
+
+        if (matches) visibleCount++;
+    });
+
+    let message = column.querySelector(".no-search-results");
+
+    if (message) message.remove();
+
+    if (search && visibleCount === 0) {
+
+        message = document.createElement("p");
+        message.className = "no-search-results";
+        message.textContent = "No matching tasks found.";
+
+        column.appendChild(message);
+    }
+}
+
 // LOAD TASKS
 
 function loadTasks() {
+
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
         tasks = saved ? JSON.parse(saved) : [];
@@ -160,6 +252,7 @@ function loadTasks() {
 // SAVE TASKS
 
 function saveTasks() {
+
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     } catch (error) {
@@ -199,15 +292,19 @@ function updateDashboard() {
 // UPDATE COLUMN COUNTS
 
 function updateCounts() {
+
     Object.entries(columns).forEach(([status, column]) => {
+
         column.querySelector(".task-count").textContent =
             tasks.filter(task => task.status === status).length;
+
     });
 }
 
 // RESET FORM
 
 function resetForm() {
+
     form.reset();
     editingId = null;
     submitButton.textContent = "+ Add Task";
@@ -218,7 +315,12 @@ function resetForm() {
 function renderTasks() {
 
     Object.values(columns).forEach(column => {
+
         column.querySelectorAll(".task-card").forEach(card => card.remove());
+
+        const message = column.querySelector(".no-search-results");
+        if (message) message.remove();
+
     });
 
     tasks.forEach(task => {
@@ -226,6 +328,14 @@ function renderTasks() {
         const card = document.createElement("div");
         card.className = "task-card";
         card.draggable = true;
+
+        // SEARCHABLE TASK CONTENT
+
+        card.dataset.searchText = (
+            task.title + " " +
+            (task.description || "") + " " +
+            (task.priority || "")
+        ).toLowerCase();
 
         const heading = document.createElement("h3");
         heading.textContent = task.title;
@@ -329,6 +439,13 @@ function renderTasks() {
         });
 
         columns[task.status].appendChild(card);
+
+    });
+
+    // APPLY EACH COLUMN'S OWN SEARCH
+
+    Object.keys(columns).forEach(status => {
+        filterColumn(status);
     });
 
     updateCounts();
