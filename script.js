@@ -80,8 +80,6 @@ dashboardStyle.textContent = `
     transition: width 0.3s ease;
 }
 
-/* SEPARATE COLUMN SEARCH */
-
 .column-search {
     width: 100%;
     padding: 11px 13px;
@@ -103,6 +101,24 @@ dashboardStyle.textContent = `
     color: #94A3B8;
     font-size: 13px;
     padding: 20px 5px;
+}
+
+.import-section {
+    margin-bottom: 25px;
+}
+
+.import-button {
+    background: #3730A3;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.import-button:hover {
+    background: #4338CA;
 }
 
 @media(max-width: 750px) {
@@ -129,17 +145,14 @@ dashboard.innerHTML = `
         <h3>Total Tasks</h3>
         <div class="stat-number" id="totalTasks">0</div>
     </div>
-
     <div class="stat-card">
         <h3>To Do</h3>
         <div class="stat-number" id="todoTasks">0</div>
     </div>
-
     <div class="stat-card">
         <h3>In Progress</h3>
         <div class="stat-number" id="progressTasks">0</div>
     </div>
-
     <div class="stat-card">
         <h3>Completed</h3>
         <div class="stat-number" id="doneTasks">0</div>
@@ -154,22 +167,35 @@ progressSection.innerHTML = `
         <span>Overall Progress</span>
         <span id="progressPercentage">0%</span>
     </div>
-
     <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
     </div>
 `;
 
 const container = document.querySelector(".container");
-const taskFormSection = document.querySelector(".task-form-section");
+const taskFormSection = document.querySelector(".task-form-section") ||
+    document.querySelector(".add-task-section");
 
 container.insertBefore(dashboard, taskFormSection);
 container.insertBefore(progressSection, taskFormSection);
 
-// CREATE THREE INDEPENDENT SEARCH BARS
+// IMPORT STARTER DATA BUTTON
+
+const importSection = document.createElement("section");
+importSection.className = "import-section";
+
+const importButton = document.createElement("button");
+importButton.type = "button";
+importButton.className = "import-button";
+importButton.textContent = "↓ Import Starter Data";
+
+importSection.appendChild(importButton);
+
+container.insertBefore(importSection, document.querySelector(".kanban-board"));
+
+// CREATE INDEPENDENT SEARCH BARS
 
 Object.entries(columns).forEach(([status, column]) => {
-
     const search = document.createElement("input");
 
     search.type = "search";
@@ -193,18 +219,14 @@ Object.entries(columns).forEach(([status, column]) => {
 // SEARCH FILTER
 
 function filterColumn(status) {
-
     const column = columns[status];
     const search = searchTerms[status];
 
     const cards = column.querySelectorAll(".task-card");
-
     let visibleCount = 0;
 
     cards.forEach(card => {
-
         const content = card.dataset.searchText || "";
-
         const matches = content.includes(search);
 
         card.style.display = matches ? "" : "none";
@@ -217,11 +239,9 @@ function filterColumn(status) {
     if (message) message.remove();
 
     if (search && visibleCount === 0) {
-
         message = document.createElement("p");
         message.className = "no-search-results";
         message.textContent = "No matching tasks found.";
-
         column.appendChild(message);
     }
 }
@@ -229,7 +249,6 @@ function filterColumn(status) {
 // LOAD TASKS
 
 function loadTasks() {
-
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
         tasks = saved ? JSON.parse(saved) : [];
@@ -252,7 +271,6 @@ function loadTasks() {
 // SAVE TASKS
 
 function saveTasks() {
-
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     } catch (error) {
@@ -261,16 +279,74 @@ function saveTasks() {
     }
 }
 
+// IMPORT STARTER DATA
+
+const starterTasks = [
+    {
+        title: "Design Homepage",
+        description: "Create a clean and responsive homepage design.",
+        priority: "High Priority",
+        dueDate: "",
+        status: "todo"
+    },
+    {
+        title: "Build Navigation Bar",
+        description: "Develop the main navigation bar for the project.",
+        priority: "Medium Priority",
+        dueDate: "",
+        status: "progress"
+    },
+    {
+        title: "Test Login Page",
+        description: "Check the login form and test its functionality.",
+        priority: "High Priority",
+        dueDate: "",
+        status: "done"
+    },
+    {
+        title: "Write Project Documentation",
+        description: "Prepare basic documentation for the application.",
+        priority: "Low Priority",
+        dueDate: "",
+        status: "todo"
+    },
+    {
+        title: "Review Website Layout",
+        description: "Review the layout and check responsiveness.",
+        priority: "Medium Priority",
+        dueDate: "",
+        status: "progress"
+    }
+];
+
+importButton.addEventListener("click", function() {
+
+    if (tasks.some(task => task.isStarterData)) {
+        alert("Starter data has already been imported!");
+        return;
+    }
+
+    const importedTasks = starterTasks.map((task, index) => ({
+        ...task,
+        id: "starter-" + Date.now() + "-" + index,
+        isStarterData: true
+    }));
+
+    tasks.push(...importedTasks);
+
+    saveTasks();
+    renderTasks();
+
+    alert("Starter data imported successfully!");
+});
+
 // UPDATE DASHBOARD
 
 function updateDashboard() {
-
     const total = tasks.length;
 
     const todo = tasks.filter(task => task.status === "todo").length;
-
     const progress = tasks.filter(task => task.status === "progress").length;
-
     const done = tasks.filter(task => task.status === "done").length;
 
     const percentage = total === 0
@@ -292,19 +368,15 @@ function updateDashboard() {
 // UPDATE COLUMN COUNTS
 
 function updateCounts() {
-
     Object.entries(columns).forEach(([status, column]) => {
-
         column.querySelector(".task-count").textContent =
             tasks.filter(task => task.status === status).length;
-
     });
 }
 
 // RESET FORM
 
 function resetForm() {
-
     form.reset();
     editingId = null;
     submitButton.textContent = "+ Add Task";
@@ -313,23 +385,17 @@ function resetForm() {
 // RENDER TASKS
 
 function renderTasks() {
-
     Object.values(columns).forEach(column => {
-
         column.querySelectorAll(".task-card").forEach(card => card.remove());
 
         const message = column.querySelector(".no-search-results");
         if (message) message.remove();
-
     });
 
     tasks.forEach(task => {
-
         const card = document.createElement("div");
         card.className = "task-card";
         card.draggable = true;
-
-        // SEARCHABLE TASK CONTENT
 
         card.dataset.searchText = (
             task.title + " " +
@@ -371,7 +437,6 @@ function renderTasks() {
         editButton.textContent = "Edit";
 
         editButton.addEventListener("click", function() {
-
             document.getElementById("taskTitle").value = task.title;
             document.getElementById("taskDescription").value = task.description || "";
             document.getElementById("taskPriority").value = task.priority;
@@ -395,14 +460,10 @@ function renderTasks() {
         deleteButton.textContent = "Delete";
 
         deleteButton.addEventListener("click", function() {
-
             if (confirm("Are you sure you want to delete this task?")) {
-
                 tasks = tasks.filter(item => item.id !== task.id);
 
-                if (editingId === task.id) {
-                    resetForm();
-                }
+                if (editingId === task.id) resetForm();
 
                 saveTasks();
                 renderTasks();
@@ -423,7 +484,6 @@ function renderTasks() {
         // DRAG AND DROP
 
         card.addEventListener("dragstart", function(event) {
-
             draggedId = task.id;
             event.dataTransfer.effectAllowed = "move";
             event.dataTransfer.setData("text/plain", task.id);
@@ -439,14 +499,9 @@ function renderTasks() {
         });
 
         columns[task.status].appendChild(card);
-
     });
 
-    // APPLY EACH COLUMN'S OWN SEARCH
-
-    Object.keys(columns).forEach(status => {
-        filterColumn(status);
-    });
+    Object.keys(columns).forEach(status => filterColumn(status));
 
     updateCounts();
     updateDashboard();
@@ -455,7 +510,6 @@ function renderTasks() {
 // ADD AND UPDATE TASKS
 
 form.addEventListener("submit", function(event) {
-
     event.preventDefault();
 
     const title = document.getElementById("taskTitle").value.trim();
@@ -470,7 +524,6 @@ form.addEventListener("submit", function(event) {
     }
 
     if (editingId !== null) {
-
         const task = tasks.find(item => item.id === editingId);
 
         if (task) {
@@ -480,9 +533,7 @@ form.addEventListener("submit", function(event) {
             task.dueDate = dueDate;
             task.status = status;
         }
-
     } else {
-
         tasks.push({
             id: Date.now().toString() + Math.random().toString(16).slice(2),
             title,
@@ -501,7 +552,6 @@ form.addEventListener("submit", function(event) {
 // DRAG AND DROP COLUMNS
 
 Object.entries(columns).forEach(([status, column]) => {
-
     column.addEventListener("dragover", function(event) {
         event.preventDefault();
         column.style.background = "#E0E7FF";
@@ -514,12 +564,10 @@ Object.entries(columns).forEach(([status, column]) => {
     });
 
     column.addEventListener("drop", function(event) {
-
         event.preventDefault();
         column.style.background = "";
 
         const id = draggedId || event.dataTransfer.getData("text/plain");
-
         const task = tasks.find(item => item.id === id);
 
         if (task) {
